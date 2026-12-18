@@ -57,7 +57,7 @@ def release(i):
     a,=[x for x in obj['assets'] if x['name'].startswith(prefix) and x['name'].endswith('.zip')]
     check(re.fullmatch(r'[A-Za-z0-9.+_-]+',a['name']) and (i!=2 or a['name']==prefix))
     url='https://github.com/'+repo+'/releases/download/'+tag+'/'+a['name']
-    check(a['browser_download_url']==url and len(url)<256 and 65536<=a['size']<=8388608)
+    check(a['browser_download_url'].replace('%2B','+')==url and len(url)<256 and 65536<=a['size']<=8388608)
     check(re.fullmatch('sha256:[a-f0-9]{64}',a['digest']))
     return struct.pack('<II32s256s',value,a['size'],bytes.fromhex(a['digest'][7:]),url.encode()),dict(version=version,url=url,size=a['size'],digest=a['digest'])
 
@@ -76,7 +76,7 @@ def main():
             check(slot==prior or int.from_bytes(slot[:4],'little')>int.from_bytes(prior[:4],'little'))
         records+=slot
         if item and i<2:
-            item['compatibility']=next([x[2:] for x in rules['components'] if x[0]==['Atmosphere','Hekate'][i] and x[1]==item['version']].__iter__(),'unknown')
+            item['compatibility']=next((x[2:] for x in rules['components'] if x[0]==['Atmosphere','Hekate'][i] and x[1]==item['version']),'unknown')
         view[repo]=item
     if old:
         serial=struct.unpack_from('<I',old,4)[0]
@@ -92,3 +92,4 @@ def main():
     print('Published catalog',serial+1,sha256(data).hexdigest())
 if __name__=='__main__':
     main()
+
