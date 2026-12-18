@@ -59,7 +59,12 @@ def release(i):
     url='https://github.com/'+repo+'/releases/download/'+tag+'/'+a['name']
     check(a['browser_download_url'].replace('%2B','+')==url and len(url)<256 and 65536<=a['size']<=8388608)
     check(re.fullmatch('sha256:[a-f0-9]{64}',a['digest']))
-    return struct.pack('<II32s256s',value,a['size'],bytes.fromhex(a['digest'][7:]),url.encode()),dict(version=version,url=url,size=a['size'],digest=a['digest'])
+    item=dict(version=version,url=url,size=a['size'],digest=a['digest'])
+    if i<2:
+        pattern=[r'support (?:was )?added for (\d+\.\d+\.\d+)',r'latest HOS supported:\s*(\d+\.\d+\.\d+)'][i]
+        mentions=re.findall(pattern,obj.get('body') or '',re.I)
+        item['upstream_hint']=max(mentions,key=ver,default=None)
+    return struct.pack('<II32s256s',value,a['size'],bytes.fromhex(a['digest'][7:]),url.encode()),item
 
 def main():
     rules=json.loads(Path('rules.json').read_text())
@@ -81,7 +86,7 @@ def main():
     if old:
         serial=struct.unpack_from('<I',old,4)[0]
         check(db==old[904:-64] or rules['revision']>struct.unpack_from('<I',old,908)[0])
-        if old[16:-64]==records+db:
+        if old[16:-64]==records+db and json.loads(Path('catalog.json').read_text())==dict(serial=serial,**view):
             print('No release or rule changes')
             return
     data=sign(struct.pack('<4sIII',b'NXC1',serial+1,len(db),3)+records+db)

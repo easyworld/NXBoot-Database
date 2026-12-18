@@ -13,3 +13,5 @@ Runs on ubuntu-latest at :13 and :43 UTC, also manually via Actions → Signed c
 ## Wire format
 
 Little endian. NXC1, uint32 serial, uint32 embedded database size, uint32 slot count 3. Three 296-byte slots in Atmosphère, Hekate, NX Boot order contain uint32 version (major,minor,patch,zero from high byte), uint32 length, 32 raw SHA-256 bytes and a 256-byte NUL-padded GitHub URL. A zero slot means unavailable. A signed NXD1 database and a 64-byte Ed25519 signature over all preceding bytes follow. NXD1 holds revision, build and rule counts as uint32, then 16-byte records and its own 64-byte signature. Verify using publisher.pem with OpenSSL 3 pkeyutl -verify -rawin. The trust anchor is compiled into the client.
+
+The upstream_hint field captures version mentions from release notes for review only. It never authorizes an installation or launch. Only reviewed rules in the signed binary affect compatibility.
