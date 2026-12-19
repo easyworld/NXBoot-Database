@@ -4,7 +4,7 @@ Public compatibility data for NX Boot. The client reads [catalog.bin](catalog.bi
 
 ## Data and review
 
-rules.json contains a positive revision, BOOT0 date / minimum / maximum HOS rows and component / exact version / minimum / maximum HOS rows. Estimates are ranges. Review upstream support statements and test before adding rules or raising limits. Increment revision whenever data changes. Unreviewed releases remain unknown. Do not commit private keys. Only trusted administrators should have write access to main or edit Actions secrets.
+rules.json contains a positive revision, BOOT0 date / minimum / maximum HOS rows and component / exact version / minimum / maximum HOS rows. Estimates are ranges. An automatic refresh raises the revision once when rules change. Increment it manually for any reviewed overrides. Do not commit private keys. Only trusted administrators should have write access to main or edit Actions secrets.
 
 The scheduled job checks the latest stable Atmosphère and Hekate assets and the highest numeric vX.Y.Z NX Boot test release (including prereleases). It rejects missing hashes, changed assets under an existing version, regressions and conflicting rules. Keep version tags immutable. Each NX Boot release needs NXBoot-X.Y.Z-GUI.zip containing nxwifi/gui.bin. Only the GUI stage updates online. The SD loader remains the recovery entry.
 
@@ -14,4 +14,10 @@ Runs on ubuntu-latest at :13 and :43 UTC, also manually via Actions → Signed c
 
 Little endian. NXC1, uint32 serial, uint32 embedded database size, uint32 slot count 3. Three 296-byte slots in Atmosphère, Hekate, NX Boot order contain uint32 version (major,minor,patch,zero from high byte), uint32 length, 32 raw SHA-256 bytes and a 256-byte NUL-padded GitHub URL. A zero slot means unavailable. A signed NXD1 database and a 64-byte Ed25519 signature over all preceding bytes follow. NXD1 holds revision, build and rule counts as uint32, then 16-byte records and its own 64-byte signature. Verify using publisher.pem with OpenSSL 3 pkeyutl -verify -rawin. The trust anchor is compiled into the client.
 
-The upstream_hint field captures version mentions from release notes for review only. It never authorizes an installation or launch. Only reviewed rules in the signed binary affect compatibility.
+## Automatic rules
+
+Each check queries release metadata. New assets trigger a source check. Manual dispatch repeats verification even for unchanged builds. Hekate requires matching bootloader and Nyx date tables at the release commit, and matching release and FS / exFAT ceilings. Existing nonterminal ranges must stay unchanged. A trailing + only extends to the corroborated highest release. This is an estimate and cannot distinguish minor versions sharing a BOOT0 stamp.
+
+For Atmosphère, the job resolves the actual ZIP build commit, checks ancestry against the release tag, checks the official asset hash and compares the source version header against package3 and the release notes. Each component inherits its preceding minimum as a policy assumption. Possible removal of older firmware support triggers a hold. An unknown, conflicting or replaced release keeps that component on its previous record and fails the run after independent updates have published. Inspect the run summary and update parsers or verify changes if this occurs. No upstream code is executed. A release passing metadata checks still needs hardware testing.
+
+The content version of the database differs from the serial of the signed catalog. A new application release alone does not change the compatibility revision. The verified_commit field identifies the source checked for each supported upstream.

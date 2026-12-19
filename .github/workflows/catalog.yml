@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [rules.json, generate.py, .github/workflows/catalog.yml]
+    paths: [rules.json, '*.py', .github/workflows/catalog.yml]
 permissions:
   contents: write
 concurrency:
@@ -15,21 +15,31 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: main
-      - name: Check releases and verify signed data
+          persist-credentials: false
+      - name: Run parser and update tests
+        run: python3 -B -m unittest discover -v
+      - name: Read releases, compare sources and check packages
         env:
           GH_TOKEN: ${{ github.token }}
+        run: python3 -B refresh.py
+      - name: Sign and verify validated data
+        env:
           CATALOG_KEY: ${{ secrets.CATALOG_KEY }}
         run: python3 -I generate.py
       - name: Publish only changes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git add catalog.bin catalog.json compat.db
+          git add catalog.bin catalog.json compat.db rules.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Refresh signed NX Boot catalog"
-          git push origin HEAD:main
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
+      - name: Surface incomplete checks after publishing independent updates
+        run: python3 -I -c 'import json,sys; sys.exit(int(bool(json.load(open("plan.json"))["errors"])))'
