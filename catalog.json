@@ -1,6 +1,6 @@
 {
-  "serial": 6,
-  "revision": 1,
+  "serial": 7,
+  "revision": 2,
   "Atmosphere-NX/Atmosphere": {
     "version": "1.12.3",
     "url": "https://github.com/Atmosphere-NX/Atmosphere/releases/download/1.12.3/atmosphere-1.12.3-master-5a18bc2f0+hbl-2.4.5+hbmenu-3.6.1.zip",
