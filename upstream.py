@@ -12,7 +12,7 @@ from hekate_map import parse_map
 
 HEKATE = 'CTCaer/hekate'
 AMS = 'Atmosphere-NX/Atmosphere'
-NX = 'easyworld/NXBoot-Releases'
+NX = 'easyworld/NXBoot'
 REPOS = [AMS, HEKATE, NX]
 NAMES = ['Atmosphere', 'Hekate', 'NX Boot']
 

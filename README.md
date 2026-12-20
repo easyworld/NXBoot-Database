@@ -1,6 +1,6 @@
 # NXBoot-Database
 
-Public compatibility data for NX Boot. The client reads [catalog.bin](catalog.bin) and checks its Ed25519 signature. [catalog.json](catalog.json) is a human-readable preview only. Application test releases and corresponding source live in [NXBoot-Releases](https://github.com/easyworld/NXBoot-Releases).
+Public compatibility data for NX Boot. The client reads [catalog.bin](catalog.bin) and checks its Ed25519 signature. [catalog.json](catalog.json) is a human-readable preview only. The [NXBoot repository](https://github.com/easyworld/NXBoot) hosts the source and [test releases](https://github.com/easyworld/NXBoot/releases).
 
 ## Data and review
 
@@ -8,11 +8,9 @@ The [offline baseline](HISTORY.md) documents the historical component versions a
 
 rules.json contains a positive revision, BOOT0 date / minimum / maximum HOS rows and component / exact version / minimum / maximum HOS rows. Estimates are ranges. An automatic refresh raises the revision once when rules change. Increment it manually for any reviewed overrides. Do not commit private keys. Only trusted administrators should have write access to main or edit Actions secrets.
 
-The scheduled job checks the latest stable Atmosphère and Hekate assets and the highest numeric vX.Y.Z NX Boot test release (including prereleases). It rejects missing hashes, changed assets under an existing version, regressions and conflicting rules. Keep version tags immutable. Each NX Boot release needs NXBoot-X.Y.Z-GUI.zip containing nxwifi/gui.bin. Only the GUI stage updates online. The SD loader remains the recovery entry.
+The scheduled job checks the latest stable Atmosphère and Hekate assets and the highest numeric vX.Y.Z NX Boot test release (including prereleases). It rejects missing hashes, changed assets under an existing version, regressions and conflicting rules. Keep version tags immutable.
 
-The payload filename inside the SD package is independent of the catalog. The change from `WiFiDownloader.bin` to `NXBoot.bin` does not change the required GUI archive name or the online update path. Existing installations keep their original loader until the SD package is installed manually.
-
-Starting with 0.14.0, a full SD installation uses `nxboot/gui.bin`. The GUI ZIP keeps the legacy archive member for older clients. Current clients select the destination based on the active loader.
+For each `vX.Y.Z` release, publish `NXBoot-X.Y.Z-GUI.zip` containing `nxboot/gui.bin` in `easyworld/NXBoot`. The job checks the exact GitHub URL in both catalog formats before publishing. Only the GUI stage updates online. The SD loader `NXBoot.bin` remains the recovery entry.
 
 ## Optional private mirror
 

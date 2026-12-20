@@ -36,7 +36,7 @@ def database(m):
         out+=struct.pack('<IIII',['Atmosphere','Hekate'].index(kind),ver(v),ver(lo),ver(hi))
     return sign(out)
 
-repos=['Atmosphere-NX/Atmosphere','CTCaer/hekate','easyworld/NXBoot-Releases']
+repos=['Atmosphere-NX/Atmosphere','CTCaer/hekate','easyworld/NXBoot']
 def main():
     plan=json.loads(Path('plan.json').read_text())
     rules=plan['rules']
@@ -53,6 +53,8 @@ def main():
         url=item['url']
         prefix='https://github.com/'+repo+'/releases/download/'+tag+'/'
         check(len(url)<256 and url.startswith(prefix) and re.fullmatch(r'[A-Za-z0-9.+_-]+\.zip',url[len(prefix):]))
+        if i==2:
+            check(url==prefix+'NXBoot-'+v+'-GUI.zip')
         check(65536<=item['size']<=8388608 and re.fullmatch('sha256:[a-f0-9]{64}',item['digest']))
         slot=struct.pack('<II32s256s',ver(v),item['size'],bytes.fromhex(item['digest'][7:]),url.encode())
         prior=old[16+i*296:312+i*296]

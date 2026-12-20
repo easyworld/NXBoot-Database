@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - name: Run parser and update tests
         run: python3 -B -m unittest discover -v
-      - name: Read releases, compare sources and check packages
+      - name: Check Atmosphère, Hekate and easyworld/NXBoot releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B refresh.py
@@ -31,6 +31,19 @@ jobs:
         env:
           CATALOG_KEY: ${{ secrets.CATALOG_KEY }}
         run: python3 -I generate.py
+      - name: Check the published GUI path in both catalog formats
+        run: |
+          python3 -I - <<'PY'
+          import json
+          from pathlib import Path
+          repo = 'easyworld/NXBoot'
+          item = json.loads(Path('catalog.json').read_text())[repo]
+          v = item['version']
+          url = f'https://github.com/{repo}/releases/download/v{v}/NXBoot-{v}-GUI.zip'
+          slot_url = Path('catalog.bin').read_bytes()[648:904].rstrip(b'\0')
+          if item['url'] != url or slot_url != url.encode():
+              raise SystemExit('Unexpected NX Boot release URL')
+          PY
       - name: Publish only changes
         env:
           GH_TOKEN: ${{ github.token }}

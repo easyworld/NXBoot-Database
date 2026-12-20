@@ -5,8 +5,8 @@ import struct
 import unittest
 from unittest.mock import patch
 
-from generate import database, ver
-from upstream import NX, latest
+from generate import database, repos, ver
+from upstream import REPOS, latest
 
 
 class HistoryTests(unittest.TestCase):
@@ -35,19 +35,23 @@ class HistoryTests(unittest.TestCase):
             with self.subTest(app=app, version=version):
                 self.assertEqual(bounds[app, ver(version)], (ver('1.0.0'), ver(last)))
 
-    def test_gui_asset_independent_of_sd_loader_name(self):
-        name = 'NXBoot-0.13.0-GUI.zip'
-        url = 'https://github.com/' + NX + '/releases/download/v0.13.0/' + name
+    def test_gui_asset_requires_canonical_repo(self):
+        self.assertEqual(repos, REPOS)
+        name = 'NXBoot-0.16.0-GUI.zip'
+        url = 'https://github.com/easyworld/NXBoot/releases/download/v0.16.0/' + name
         gui = dict(name=name, browser_download_url=url, size=123456,
                    digest='sha256:' + 'a' * 64)
-        for loader in ['NXBoot.bin', 'WiFiDownloader.bin']:
-            assets = [dict(name=loader), dict(name='NXBoot-0.13.0-SD.zip'), gui]
-            release = dict(tag_name='v0.13.0', draft=False, prerelease=True, assets=assets)
-            with self.subTest(loader=loader), patch('upstream.api', return_value=[release]):
-                item, _ = latest(2)
-                self.assertEqual(item['url'], url)
-                self.assertEqual(item['digest'], gui['digest'])
-                assets.remove(gui)
-                with self.assertRaises(ValueError):
-                    latest(2)
+        assets = [dict(name='NXBoot.bin'), dict(name='NXBoot-0.16.0-SD.zip'), gui]
+        release = dict(tag_name='v0.16.0', draft=False, prerelease=True, assets=assets)
+        with patch('upstream.api', return_value=[release]) as api:
+            item, _ = latest(2)
+            api.assert_called_once_with('easyworld/NXBoot', 'releases?per_page=50')
+            self.assertEqual(item['url'], url)
+            self.assertEqual(item['digest'], gui['digest'])
+            gui['browser_download_url'] = url.replace('/NXBoot/', '/other-repo/')
+            with self.assertRaisesRegex(ValueError, 'invalid asset location'):
+                latest(2)
+            assets.remove(gui)
+            with self.assertRaises(ValueError):
+                latest(2)
 

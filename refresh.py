@@ -2,8 +2,24 @@
 import copy
 import json
 import os
+import struct
 from pathlib import Path
-from upstream import REPOS,NAMES,latest,evidence,version,require
+from upstream import NX,REPOS,NAMES,latest,evidence,version,require
+
+
+def read_baseline(root):
+    old=json.loads((root/'catalog.json').read_text())
+    if NX not in old:
+        # A repository rename may only carry forward the version floor.
+        # A new release must replace the complete slot before publication.
+        raw=(root/'catalog.bin').read_bytes()
+        magic,serial,size,count=struct.unpack_from('<4sIII',raw)
+        require(magic==b'NXC1' and serial==old['serial'] and count==3
+                and len(raw)==904+size+64,'invalid previous catalog')
+        number,=struct.unpack_from('<I',raw,16+2*296)
+        require(number>0 and number%256==0,'invalid previous NX Boot version')
+        old[NX]={'version':f'{number>>24}.{number>>16&255}.{number>>8&255}'}
+    return old
 
 
 def refresh(baseline, old, force=False):
@@ -40,6 +56,8 @@ def refresh(baseline, old, force=False):
                 item.update(verified_commit=sha,compatibility=[floor,hi])
             entries[repo]=item
         except Exception as exc:
+            if repo==NX and not prior.get('url'):
+                raise ValueError('A higher NX Boot release at the configured repository is required') from None
             # Do not write arbitrary upstream strings or credentials to Actions logs.
             errors.append(NAMES[i]+' ('+type(exc).__name__+')')
             entries[repo]=prior
@@ -49,7 +67,7 @@ def refresh(baseline, old, force=False):
 
 
 def main():
-    old=json.loads(Path('catalog.json').read_text())
+    old=read_baseline(Path('.'))
     baseline=json.loads(Path('rules.json').read_text())
     rules,entries,errors=refresh(baseline,old,os.getenv('GITHUB_EVENT_NAME')!='schedule')
     report=[]
