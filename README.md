@@ -12,6 +12,12 @@ The scheduled job checks the latest stable Atmosphère and Hekate assets and the
 
 The payload filename inside the SD package is independent of the catalog. The change from `WiFiDownloader.bin` to `NXBoot.bin` does not change the required GUI archive name or the online update path. Existing installations keep their original loader until the SD package is installed manually.
 
+Starting with 0.14.0, a full SD installation uses `nxboot/gui.bin`. The GUI ZIP keeps the legacy archive member for older clients. Current clients select the destination based on the active loader.
+
+## Optional private mirror
+
+An operator can set Actions secrets `NXBOOT_SYNC_URL` (an HTTPS endpoint ending in `/_sync`) and `NXBOOT_SYNC_TOKEN` (a dedicated sync token). Leave both unset to skip the step. The workflow sends an empty authenticated POST with redirects disabled. The worker pulls and verifies the public signed data, stages any missing packages and publishes its catalog last. Each run checks the serial and revision to catch stale caches or interrupted transfers. Unchanged files are reused. A mirror failure cannot undo the GitHub publication and is retried on the next run. Keep download credentials, signing material and Cloudflare account credentials separate. No client address is published here.
+
 Runs on ubuntu-latest at :13 and :43 UTC, also manually via Actions → Signed catalog → Run workflow. A push changing rules or generator also triggers checks. Only changed outputs are committed. GitHub may delay scheduled runs or disable them after 60 days of public repository inactivity. Review Actions monthly and re-enable the workflow if disabled, then dispatch it manually. No synthetic activity commits.
 
 ## Wire format
