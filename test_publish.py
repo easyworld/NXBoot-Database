@@ -16,23 +16,20 @@ ROOT=Path(__file__).resolve().parent
 
 
 class PublishTests(unittest.TestCase):
-    def test_rename_does_not_reuse_another_repository_or_same_version(self):
+    def test_baseline_requires_the_canonical_repository_and_matching_slot(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)
-            (path/'catalog.json').write_text(json.dumps({'serial':10,'another/repo':{'url':'untrusted'}}))
-            raw=bytearray(904+64)
-            struct.pack_into('<4sIII',raw,0,b'NXC1',10,0,3)
-            struct.pack_into('<I',raw,608,0x000f0000)
+            catalog=read_baseline(ROOT)
+            raw=bytearray((ROOT/'catalog.bin').read_bytes())
+            catalog['another/repo']=catalog.pop(NX)
+            (path/'catalog.json').write_text(json.dumps(catalog))
+            with self.assertRaisesRegex(ValueError,'repositories'):
+                read_baseline(path)
+            (path/'catalog.json').write_bytes((ROOT/'catalog.json').read_bytes())
+            raw[648]^=1
             (path/'catalog.bin').write_bytes(raw)
-            old=read_baseline(path)
-            self.assertEqual(old[NX],{'version':'0.15.0'})
-            old.update({repo:None for repo in REPOS[:2]})
-            with patch('refresh.latest',return_value=(dict(version='0.15.0',url='new',size=123456,digest='new'),'')):
-                with self.assertRaisesRegex(ValueError,'higher NX Boot release'):
-                    refresh({},old)
-            with patch('refresh.latest',side_effect=OSError):
-                with self.assertRaisesRegex(ValueError,'higher NX Boot release'):
-                    refresh({},old)
+            with self.assertRaisesRegex(ValueError,'release baseline'):
+                read_baseline(path)
 
     def test_future_release_roundtrip(self):
         with tempfile.TemporaryDirectory() as tmp:
