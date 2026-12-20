@@ -4,9 +4,13 @@ Public compatibility data for NX Boot. The client reads [catalog.bin](catalog.bi
 
 ## Data and review
 
+The [offline baseline](HISTORY.md) documents the historical component versions and source evidence added in revision 2. An unlisted version or a range only partly covered by the available support remains unconfirmed.
+
 rules.json contains a positive revision, BOOT0 date / minimum / maximum HOS rows and component / exact version / minimum / maximum HOS rows. Estimates are ranges. An automatic refresh raises the revision once when rules change. Increment it manually for any reviewed overrides. Do not commit private keys. Only trusted administrators should have write access to main or edit Actions secrets.
 
 The scheduled job checks the latest stable Atmosphère and Hekate assets and the highest numeric vX.Y.Z NX Boot test release (including prereleases). It rejects missing hashes, changed assets under an existing version, regressions and conflicting rules. Keep version tags immutable. Each NX Boot release needs NXBoot-X.Y.Z-GUI.zip containing nxwifi/gui.bin. Only the GUI stage updates online. The SD loader remains the recovery entry.
+
+The payload filename inside the SD package is independent of the catalog. The change from `WiFiDownloader.bin` to `NXBoot.bin` does not change the required GUI archive name or the online update path. Existing installations keep their original loader until the SD package is installed manually.
 
 Runs on ubuntu-latest at :13 and :43 UTC, also manually via Actions → Signed catalog → Run workflow. A push changing rules or generator also triggers checks. Only changed outputs are committed. GitHub may delay scheduled runs or disable them after 60 days of public repository inactivity. Review Actions monthly and re-enable the workflow if disabled, then dispatch it manually. No synthetic activity commits.
 
