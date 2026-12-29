@@ -1,3 +1,7 @@
+## Simplified Chinese channel (NX Boot 0.23.4+)
+
+New clients and the public mirror use `catalog-sc.bin` ([human-readable index](catalog-sc.json)). Only the unique Simplified Chinese `_sc.zip` from easyworld/hekate is accepted. The same-version compatibility rule must exist before signing. Missing, ambiguous or mutated releases do not replace the previous verified translation. The original `catalog.bin` stays compatible with older clients that reject any change of Hekate origin before they can download a GUI upgrade.
+
 # NXBoot-Database
 
 Public compatibility data for NX Boot. The client reads [catalog.bin](catalog.bin) and checks its Ed25519 signature. [catalog.json](catalog.json) is a human-readable preview only. The [NXBoot repository](https://github.com/easyworld/NXBoot) hosts the source and [test releases](https://github.com/easyworld/NXBoot/releases).

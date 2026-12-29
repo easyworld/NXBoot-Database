@@ -10,7 +10,8 @@ from urllib.error import URLError
 from ams_map import ams_ceiling
 from hekate_map import parse_map
 
-HEKATE = 'CTCaer/hekate'
+HEKATE = 'CTCaer/hekate'  # historical clients and firmware support evidence
+SC = 'easyworld/hekate'
 AMS = 'Atmosphere-NX/Atmosphere'
 NX = 'easyworld/NXBoot'
 REPOS = [AMS, HEKATE, NX]
@@ -61,8 +62,9 @@ def version(s):
     return v
 
 
-def latest(i):
-    repo=REPOS[i]
+def latest(i, *, simplified=False):
+    require(not simplified or i==1,'invalid locale slot')
+    repo=SC if simplified else REPOS[i]
     if i==2:
         releases=api(repo,'releases?per_page=50')
         obj=max((r for r in releases if not r['draft'] and re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+',r['tag_name'])),
@@ -75,8 +77,10 @@ def latest(i):
     version(v)
     require(tag==(v if i==0 else 'v'+v),'unexpected tag')
     prefix=['atmosphere-'+v+'-','hekate_ctcaer_'+v+'_Nyx_','NXBoot-'+v+'-GUI.zip'][i]
-    asset,=[x for x in obj['assets'] if x['name'].startswith(prefix) and x['name'].endswith('.zip')]
+    asset,=[x for x in obj['assets'] if x['name'].startswith(prefix) and x['name'].endswith('_sc.zip' if simplified else '.zip')]
     name=asset['name']
+    if simplified:
+        require(re.fullmatch(re.escape(prefix)+r'[0-9]+\.[0-9]+\.[0-9]+_sc\.zip',name),'invalid Simplified Chinese asset')
     require(re.fullmatch(r'[A-Za-z0-9.+_-]+',name) and (i!=2 or name==prefix),'invalid asset name')
     url='https://github.com/'+repo+'/releases/download/'+tag+'/'+name
     require(asset['browser_download_url'].replace('%2B','+')==url and len(url)<256,'invalid asset location')

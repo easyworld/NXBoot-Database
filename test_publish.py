@@ -59,11 +59,16 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(errors,[])
             self.assertEqual(updated['revision'],rules['revision']+1)
             self.assertEqual(updated['builds'][-1],extension)
-            (path/'plan.json').write_text(json.dumps(dict(rules=updated,entries=entries)))
+            sc=dict(entries[REPOS[1]])
+            sc['url']=sc['url'].replace('CTCaer/','easyworld/').replace('.zip','_sc.zip')
+            (path/'plan.json').write_text(json.dumps(dict(rules=updated,entries=entries,sc=sc)))
             def sign():
                 subprocess.run([sys.executable,'-I',ROOT/'generate.py'],cwd=tmp,
                                env={**os.environ,'CATALOG_KEY':key.decode()},check=True,stdout=subprocess.PIPE)
             sign()
+            sc_data=(path/'catalog-sc.bin').read_bytes()
+            self.assertEqual(sc_data[352:608].rstrip(b'\0'),sc['url'].encode())
+            self.assertEqual(json.loads((path/'catalog-sc.json').read_text())['easyworld/hekate'],sc)
             new=(path/'catalog.bin').read_bytes()
             db=(path/'compat.db').read_bytes()
             self.assertEqual(new[904:-64],db)
@@ -76,3 +81,4 @@ class PublishTests(unittest.TestCase):
             self.assertIn(b'20991231',db)
             sign()
             self.assertEqual((path/'catalog.bin').read_bytes(),new)
+            self.assertEqual((path/'catalog-sc.bin').read_bytes(),sc_data)

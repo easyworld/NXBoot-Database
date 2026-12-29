@@ -55,3 +55,17 @@ class HistoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 latest(2)
 
+
+    def test_hekate_translation_only(self):
+        name='hekate_ctcaer_6.5.6_Nyx_1.9.5_sc.zip'
+        def asset(n):
+            return dict(name=n, size=1104176, digest='sha256:'+'1'*64,
+                        browser_download_url='https://github.com/easyworld/hekate/releases/download/v6.5.6/'+n)
+        assets=[asset(name.replace('_sc','_tc')),asset(name)]
+        with patch('upstream.api',return_value=dict(tag_name='v6.5.6',draft=False,prerelease=False,assets=assets)) as api:
+            item,_=latest(1,simplified=True)
+            api.assert_called_once_with('easyworld/hekate','releases/latest')
+            self.assertTrue(item['url'].endswith(name))
+            assets.pop()
+            with self.assertRaises(ValueError):
+                latest(1,simplified=True)

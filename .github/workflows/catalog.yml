@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - name: Run parser and update tests
         run: python3 -B -m unittest discover -v
-      - name: Check Atmosphère, Hekate and easyworld/NXBoot releases
+      - name: Check Atmosphère, easyworld/hekate SC, legacy and NX Boot releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B refresh.py
@@ -48,7 +48,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add catalog.bin catalog.json compat.db rules.json
+          git add catalog.bin catalog.json catalog-sc.bin catalog-sc.json compat.db rules.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

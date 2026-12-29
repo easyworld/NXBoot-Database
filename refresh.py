@@ -4,7 +4,7 @@ import json
 import os
 import struct
 from pathlib import Path
-from upstream import NX,REPOS,NAMES,latest,evidence,version,require
+from upstream import SC,commit,NX,REPOS,NAMES,latest,evidence,version,require
 
 
 def read_baseline(root):
@@ -67,11 +67,35 @@ def refresh(baseline, old, force=False):
     return rules,entries,errors
 
 
+def simplified(rules, previous):
+    item,_=latest(1,simplified=True)
+    v=item['version']
+    if previous:
+        if previous['version']==v:
+            require(all(previous[k]==item[k] for k in item),'changed SC asset')
+            return previous
+        require(version(v)>version(previous['version']),'SC rollback')
+    # The translation release does not declare a HOS ceiling. Reuse only
+    # the verified same-version support interval. Never infer a higher one.
+    bounds=next((r[2:] for r in rules['components'] if r[:2]==['Hekate',v]),None)
+    require(bounds,'no verified compatibility for this SC release')
+    return dict(item,compatibility=bounds,verified_commit=commit(SC,'v'+v))
+
+
 def main():
     old=read_baseline(Path('.'))
     baseline=json.loads(Path('rules.json').read_text())
     rules,entries,errors=refresh(baseline,old,os.getenv('GITHUB_EVENT_NAME')!='schedule')
-    report=[]
+    path=Path('catalog-sc.json')
+    prior=json.loads(path.read_text())[SC] if path.exists() else None
+    try:
+        sc=simplified(rules,prior)
+    except Exception as exc:
+        if not prior:
+            raise
+        sc=prior
+        errors.append('Hekate SC ('+type(exc).__name__+')')
+    report=['Simplified Chinese Hekate '+sc['version']]
     for i,repo in enumerate(REPOS):
         item=entries[repo]
         if item:
@@ -84,7 +108,7 @@ def main():
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
             f.write('\n\n'.join(report)+'\n')
-    Path('plan.json').write_text(json.dumps(dict(rules=rules,entries=entries,errors=errors)))
+    Path('plan.json').write_text(json.dumps(dict(rules=rules,entries=entries,sc=sc,errors=errors)))
 
 
 if __name__=='__main__':
