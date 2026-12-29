@@ -1,0 +1,32 @@
+{
+  "revision": 2,
+  "Atmosphere-NX/Atmosphere": {
+    "version": "1.12.3",
+    "url": "https://github.com/Atmosphere-NX/Atmosphere/releases/download/1.12.3/atmosphere-1.12.3-master-5a18bc2f0+hbl-2.4.5+hbmenu-3.6.1.zip",
+    "size": 4773348,
+    "digest": "sha256:1620efbe44ac8a5544457fbfdf77f4aedb15fc24f11b8893ad0c16dc5ad52146",
+    "verified_commit": "5a18bc2f00f87a53d229c65d8060e29eeff40b17",
+    "compatibility": [
+      "1.0.0",
+      "23.6.0"
+    ]
+  },
+  "easyworld/NXBoot": {
+    "version": "0.23.3",
+    "url": "https://github.com/easyworld/NXBoot/releases/download/v0.23.3/NXBoot-0.23.3-GUI.zip",
+    "size": 778100,
+    "digest": "sha256:7e6c42599607eed57bce834dc6ce71387b05ed05abd7787cd5f64cb3e5313e2a"
+  },
+  "serial": 15,
+  "easyworld/hekate": {
+    "version": "6.5.6",
+    "url": "https://github.com/easyworld/hekate/releases/download/v6.5.6/hekate_ctcaer_6.5.6_Nyx_1.9.5_sc.zip",
+    "size": 1104176,
+    "digest": "sha256:646a48122844d1aa08c1bf03f71499f9a687ac4449a04134c3e14b770333ab4e",
+    "compatibility": [
+      "1.0.0",
+      "23.6.0"
+    ],
+    "verified_commit": "a66653c59b34b01a8bc52a9af6e7eb1cf461d94c"
+  }
+}
