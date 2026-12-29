@@ -1,5 +1,5 @@
 {
-  "serial": 14,
+  "serial": 15,
   "revision": 2,
   "Atmosphere-NX/Atmosphere": {
     "version": "1.12.3",
@@ -24,9 +24,9 @@
     ]
   },
   "easyworld/NXBoot": {
-    "version": "0.23.3",
-    "url": "https://github.com/easyworld/NXBoot/releases/download/v0.23.3/NXBoot-0.23.3-GUI.zip",
-    "size": 778100,
-    "digest": "sha256:7e6c42599607eed57bce834dc6ce71387b05ed05abd7787cd5f64cb3e5313e2a"
+    "version": "0.23.4",
+    "url": "https://github.com/easyworld/NXBoot/releases/download/v0.23.4/NXBoot-0.23.4-GUI.zip",
+    "size": 778213,
+    "digest": "sha256:9ce7a8c9393a1e102fcb0b2805b5ecd000d3ba99b1dc83ac7546a2bc599e5c41"
   }
 }
